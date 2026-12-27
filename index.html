@@ -1,9 +1,13 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="СИ Сканер ИИ">
-<title>Метролог-Сканер ИИ</title><link rel="manifest" href="manifest.json">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="СИ Сканер ИИ">
+<title>Метролог-Сканер ИИ</title>
+<link rel="manifest" href="manifest.json">
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -11,25 +15,25 @@
 :root{--bg:#0f172a;--card:#1e293b;--b:#334155;--t:#f8fafc;--m:#94a3b8;--p:#3b82f6;--ok:#10b981;--w:#f59e0b;--bad:#ef4444;--st:env(safe-area-inset-top,16px);--sb:env(safe-area-inset-bottom,16px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif}
 body{margin:0;background:var(--bg);color:var(--t);padding-top:var(--st);padding-bottom:calc(82px + var(--sb))}
-header{position:sticky;top:0;z-index:20;background:rgba(15,23,42,.92);backdrop-filter:blur(12px);padding:14px 16px;border-bottom:1px solid var(--b);display:flex;justify-content:space-between;align-items:center}
+header{position:sticky;top:0;z-index:20;background:rgba(15,23,42,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:14px 16px;border-bottom:1px solid var(--b);display:flex;justify-content:space-between;align-items:center}
 header h1{margin:0;font-size:18px;font-weight:700}
 .badge{background:var(--card);border:1px solid var(--b);padding:4px 10px;border-radius:999px;font-size:12px;color:var(--m)}
 main{padding:16px;max-width:640px;margin:0 auto}
 .scr{display:none}.scr.act{display:block}
 .card{background:var(--card);border:1px solid var(--b);border-radius:16px;padding:16px;margin-bottom:14px}
 .btn{width:100%;padding:13px 16px;border-radius:12px;border:none;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
-.btn:active{opacity:.8}.bp{background:var(--p);color:#fff}.bs{background:#334155;color:#fff}.bok{background:var(--ok);color:#fff}.bw{background:var(--w);color:#0f172a}.bo{background:0 0;color:#93c5fd;border:1px solid var(--p)}.bd{background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.4)}.bsm{padding:8px 12px;font-size:13px;width:auto}
+.btn:active{opacity:.8}.bp{background:var(--p);color:#fff}.bs{background:#334155;color:#fff}.bok{background:var(--ok);color:#fff}.bw{background:var(--w);color:#0f172a}.bo{background:transparent;color:#93c5fd;border:1px solid var(--p)}.bd{background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.4)}.bsm{padding:8px 12px;font-size:13px;width:auto}
 .row{display:flex;gap:10px;margin-top:10px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 #reader{width:100%;border-radius:14px;overflow:hidden;background:#000;min-height:240px}
 .pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
 .s-ok{background:rgba(16,185,129,.2);color:#6ee7b7}.s-warn{background:rgba(245,158,11,.2);color:#fcd34d}.s-bad{background:rgba(239,68,68,.2);color:#fca5a5}.s-none{background:rgba(148,163,184,.2);color:#cbd5e1}
 label{display:block;font-size:12px;color:var(--m);margin:12px 0 5px}
 input,select,textarea{width:100%;background:#0f172a;border:1px solid var(--b);border-radius:10px;padding:11px 12px;color:var(--t);font-size:15px}
-input:focus,textarea:focus,select:focus{outline:0;border-color:var(--p)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--p)}
 .item{background:var(--card);border:1px solid var(--b);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer}
 .ih{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.it{font-weight:700;font-size:16px;margin:0 0 4px}.im{font-size:13px;color:var(--m);line-height:1.45}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(15,23,42,.95);backdrop-filter:blur(14px);border-top:1px solid var(--b);display:flex;padding-bottom:var(--sb)}
-nav button{flex:1;background:0 0;border:0;color:var(--m);padding:10px 4px 8px;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(15,23,42,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--b);display:flex;padding-bottom:var(--sb)}
+nav button{flex:1;background:none;border:none;color:var(--m);padding:10px 4px 8px;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
 nav button.act{color:var(--p)}nav span.ic{font-size:20px;line-height:1}
 .obox{background:#0f172a;border:1px dashed var(--p);border-radius:12px;padding:12px;margin-top:12px;font-size:13px}
 .pbar{height:6px;background:#334155;border-radius:4px;overflow:hidden;margin-top:8px}.pfill{height:100%;width:0%;background:var(--p);transition:width .2s}
@@ -142,7 +146,6 @@ nav button.act{color:var(--p)}nav span.ic{font-size:20px;line-height:1}
 <button id="t-form" onclick="openForm()"><span class="ic">➕</span><span>Новый СИ</span></button>
 <button id="t-exp" onclick="tab('exp')"><span class="ic">📊</span><span>Excel / Печать</span></button>
 </nav>
-
 <script>
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
@@ -380,14 +383,12 @@ async function handleOcr(ev){
     const w=await Tesseract.createWorker(['rus','eng'],1,{logger:m=>{if(m.status==='recognizing text'){const p=Math.round(m.progress*100);pf.style.width=p+'%';tx.textContent=`Распознавание: ${p}%`}}});
     const{data:{text}}=await w.recognize(img);await w.terminate();
     pf.style.width='100%';tx.textContent='Готово!';rw.textContent=text;
-    const ls=text.split('
-').map(l=>l.trim()).filter(Boolean),fl=ls.join(' ');
-    const rm=fl.match(/(\d{4,6}-\d{2,4})/),reg=rm?rm[1]:'';
+    const ls=text.split('\n').map(l=>l.trim()).filter(Boolean),fl=ls.join(' ');
+    const rm=fl.match(/\b(\d{4,6}-\d{2,4})\b/),reg=rm?rm[1]:'';
     let ser='';const sm=fl.match(/(?:зав\.?\s*№?|s\/n|serial|no\.?|№)\s*[:-]?\s*([A-ZА-Я0-9\-\/]{3,18})/i);
-    if(sm&&sm[1])ser=sm[1];else{const tk=fl.match(/[A-Z0-9]{5,14}/gi)||[];ser=tk.find(t=>t!==reg&&/\d/.test(t))||''}
+    if(sm&&sm[1])ser=sm[1];else{const tk=fl.match(/\b[A-Z0-9]{5,14}\b/gi)||[];ser=tk.find(t=>t!==reg&&/\d/.test(t))||''}
     const nm=(ls.find(l=>l.length>=4&&!/^(гост|made|сделано|россия)/i.test(l))||'').slice(0,60);
-    setTimeout(()=>openForm({name:nm,serial:ser,registry:reg,notes:'ИИ-OCR:
-'+ls.slice(0,5).join(' | ')}),600);
+    setTimeout(()=>openForm({name:nm,serial:ser,registry:reg,notes:'ИИ-OCR:\n'+ls.slice(0,5).join(' | ')}),600);
   }catch(e){tx.textContent='Ошибка OCR. Нужен интернет для первой загрузки языковой модели.'}finally{ev.target.value=''}
 }
 
@@ -402,15 +403,14 @@ function openQr(){
 function closeQr(){document.getElementById('qr-m').classList.remove('open')}
 
 function pDate(s){if(!s)return'';const c=s.trim();if(/^\d{4}-\d{2}-\d{2}$/.test(c))return c;const m=c.match(/^(\d{1,2})[./](\d{1,2})[./](\d{2,4})$/);if(m){let y=m[3];if(y.length===2)y='20'+y;return`${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}return''}
-function csvE(v){return`"${String(v==null?'':v).replace(/"/g,'""')}"`}
+function csvE(v){const q=String.fromCharCode(34);return q+String(v==null?'':v).split(q).join(q+q)+q}
 function dl(txt,fn,tp){const b=new Blob([txt],{type:tp}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u)}
 
 function expCSV(){
   if(!devs.length){alert('База пуста');return}
   const h=['Наименование СИ','Заводской номер','Инвентарный номер','Госреестр СИ','Дата поверки','Следующая поверка','Статус эксплуатации','Место / Ответственный','Примечание','Дата инвентаризации'];
   const r=devs.map(d=>[d.name,d.serial,d.inv,d.registry,d.lastCal,d.nextCal,d.opStatus,d.location,d.notes,d.lastAuditDate].map(csvE).join(';'));
-  dl('﻿'+[h.join(';'),...r].join('
-'),`baza_SI_${new Date().toISOString().slice(0,10)}.csv`,'text/csv;charset=utf-8;');
+  dl('\uFEFF'+[h.join(';'),...r].join('\r\n'),`baza_SI_${new Date().toISOString().slice(0,10)}.csv`,'text/csv;charset=utf-8;');
 }
 
 function expAudit(){
@@ -418,8 +418,7 @@ function expAudit(){
   if(!fl.length){alert('Нет приборов для отчета');return}
   const td=new Date().toISOString().slice(0,10),h=['Статус','Наименование СИ','Заводской номер','Инвентарный номер','Место установки','Дата инвентаризации'];
   const r=fl.map(d=>[d.lastAuditDate&&d.lastAuditDate.startsWith(td)?'Найден':'Не найден',d.name,d.serial,d.inv,d.location,d.lastAuditDate].map(csvE).join(';'));
-  dl('﻿'+[h.join(';'),...r].join('
-'),`Akt_SI_${td}.csv`,'text/csv;charset=utf-8;');
+  dl('\uFEFF'+[h.join(';'),...r].join('\r\n'),`Akt_SI_${td}.csv`,'text/csv;charset=utf-8;');
 }
 
 function impCSV(ev){
@@ -427,13 +426,12 @@ function impCSV(ev){
   const rd=new FileReader();
   rd.onload=async e=>{
     let t=new TextDecoder('utf-8').decode(e.target.result);
-    if(t.includes('�'))t=new TextDecoder('windows-1251').decode(e.target.result);else t=t.replace(/^﻿/,'');
-    const ls=t.split(/?
-/).filter(l=>l.trim());if(ls.length<2){alert('Файл пуст');return}
-    let add=0,upd=0;
+    if(t.includes('\uFFFD'))t=new TextDecoder('windows-1251').decode(e.target.result);else t=t.replace(/^\uFEFF/,'');
+    const ls=t.split(/\r?\n/).filter(l=>l.trim());if(ls.length<2){alert('Файл пуст');return}
+    let add=0,upd=0;const q=String.fromCharCode(34);
     for(let i=1;i<ls.length;i++){
       const c=[];let cur='',iq=false;
-      for(let j=0;j<ls[i].length;j++){const ch=ls[i][j];if(ch==='"'){if(iq&&ls[i][j+1]==='"'){cur+='"';j++}else iq=!iq}else if(ch===';'&&!iq){c.push(cur);cur=''}else cur+=ch}c.push(cur);
+      for(let j=0;j<ls[i].length;j++){const ch=ls[i][j];if(ch===q){if(iq&&ls[i][j+1]===q){cur+=q;j++}else iq=!iq}else if(ch===';'&&!iq){c.push(cur);cur=''}else cur+=ch}c.push(cur);
       const nm=(c[0]||'').trim(),sr=(c[1]||'').trim(),iv=(c[2]||'').trim();if(!nm&&!sr&&!iv)continue;
       const obj={name:nm,serial:sr,inv:iv,registry:c[3],lastCal:pDate(c[4]),nextCal:pDate(c[5]),opStatus:c[6],location:c[7],notes:c[8],lastAuditDate:c[9]};
       const ix=devs.findIndex(d=>(sr&&d.serial===sr)||(iv&&d.inv===iv));
