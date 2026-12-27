@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 <style>
 :root{--bg:#0f172a;--card:#1e293b;--b:#334155;--t:#f8fafc;--m:#94a3b8;--p:#3b82f6;--ok:#10b981;--w:#f59e0b;--bad:#ef4444;--st:env(safe-area-inset-top,16px);--sb:env(safe-area-inset-bottom,16px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif}
@@ -39,13 +39,27 @@ nav button.act{color:var(--p)}nav span.ic{font-size:20px;line-height:1}
 .pbar{height:6px;background:#334155;border-radius:4px;overflow:hidden;margin-top:8px}.pfill{height:100%;width:0%;background:var(--p);transition:width .2s}
 .mb{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}.mb.open{display:flex}
 .mc{background:#fff;color:#0f172a;border-radius:18px;padding:20px;width:100%;max-width:340px;text-align:center}
-#qrc{display:flex;justify-content:center;margin:16px 0}
+#qrc{display:flex;justify-content:center;align-items:center;margin:16px 0;min-height:200px}
+#qrc img{border-radius:8px;border:1px solid #e2e8f0}
 .mbtn{padding:10px;border-radius:10px;border:1px solid var(--b);background:var(--card);color:var(--m);font-size:13px;font-weight:600;cursor:pointer}
 .mbtn.an{border-color:var(--p);color:#93c5fd;background:rgba(59,130,246,.1)}.mbtn.aa{border-color:var(--w);color:var(--w);background:rgba(245,158,11,.1)}
 .apanel{background:#0f172a;border:1px solid var(--w);border-radius:12px;padding:12px;margin-bottom:14px;display:none}
 .ubox{margin-top:14px;background:rgba(239,68,68,.1);border:1px dashed var(--bad);border-radius:10px;padding:10px}
 .uitem{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:6px 0;border-bottom:1px solid rgba(239,68,68,.2)}.uitem:last-child{border:0}
 .sum{padding:8px;border-radius:8px;cursor:pointer;text-align:center}
+.qbtn{background:#334155;border:none;color:#f8fafc;border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer}
+#print-overlay{display:none;position:fixed;inset:0;z-index:100;background:#fff;color:#000;overflow:auto;padding:16px}
+#print-overlay.open{display:block}
+.p-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:12px}
+.p-card{display:flex;align-items:center;border:1px dashed #333;padding:8px;border-radius:6px;break-inside:avoid;background:#fff}
+.p-card img{width:84px;height:84px;margin-right:8px;flex-shrink:0}
+.p-meta{font-size:10px;line-height:1.35;overflow:hidden}
+@media print{
+  body > *:not(#print-overlay){display:none !important}
+  #print-overlay{position:static;padding:0;overflow:visible}
+  .no-print{display:none !important}
+  .p-grid{grid-template-columns:repeat(3,1fr);gap:8px}
+}
 </style>
 </head>
 <body>
@@ -100,7 +114,7 @@ nav button.act{color:var(--p)}nav span.ic{font-size:20px;line-height:1}
 
 <section id="scr-form" class="scr">
 <div class="card">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 id="f-tit" style="margin:0;font-size:17px">Карточка СИ</h3><button class="btn bs bsm" id="b-qr" onclick="openQr()" style="display:none">🏷 QR-код</button></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 id="f-tit" style="margin:0;font-size:17px">Карточка СИ</h3><button class="btn bw bsm" id="b-qr" onclick="openQrFromForm()">🏷 QR-код</button></div>
 <input type="hidden" id="f-id">
 <label>Наименование и тип СИ *</label><input type="text" id="f-name" placeholder="Манометр показывающий МП3-У">
 <div class="g2">
@@ -130,16 +144,24 @@ nav button.act{color:var(--p)}nav span.ic{font-size:20px;line-height:1}
 <div class="card"><h3 style="margin:0;font-size:16px">Выгрузка в Excel (CSV)</h3><p style="font-size:13px;color:var(--m)">Кодировка UTF-8 с разделителем «;» — открывается в Excel на ПК и в «Файлах» на iPhone.</p><button class="btn bp" onclick="expCSV()">📤 Скачать базу в Excel (.csv)</button></div>
 <div class="card"><h3 style="margin:0;font-size:16px">Акт инвентаризации</h3><p style="font-size:13px;color:var(--m)">Отчет по результатам обхода выбранного участка или всей базы.</p><button class="btn bw" onclick="expAudit()">📋 Скачать Акт инвентаризации (.csv)</button></div>
 <div class="card"><h3 style="margin:0;font-size:16px">Загрузка из Excel (CSV)</h3><p style="font-size:13px;color:var(--m)">Поддерживает UTF-8 и Windows-1251. Обновляет приборы по зав. № или инв. №.</p><input type="file" id="csv-in" accept=".csv,text/csv" style="display:none" onchange="impCSV(event)"><button class="btn bs" onclick="document.getElementById('csv-in').click()">📥 Загрузить CSV-файл</button></div>
-<div class="card"><h3 style="margin:0;font-size:16px">Массовая печать QR-этикеток (А4)</h3><p style="font-size:13px;color:var(--m)">Лист со всеми QR-кодами базы для печати или сохранения в PDF.</p><button class="btn bs" onclick="openPrint()">🖨 Открыть лист для печати А4</button></div>
+<div class="card"><h3 style="margin:0;font-size:16px">Массовая печать QR-этикеток (А4)</h3><p style="font-size:13px;color:var(--m)">Лист со всеми QR-кодами базы для печати или сохранения в PDF прямо в Safari.</p><button class="btn bs" onclick="openPrint()">🖨 Открыть лист этикеток А4</button></div>
 <div class="card"><h3 style="margin:0;font-size:16px">Полный бэкап базы (JSON)</h3><div class="row"><button class="btn bs" onclick="bakJSON()">💾 Скачать JSON</button><input type="file" id="json-in" accept=".json" style="display:none" onchange="resJSON(event)"><button class="btn bo" onclick="document.getElementById('json-in').click()">🔄 Восстановить</button></div></div>
 <div class="card"><h3 style="margin:0;font-size:16px">Сброс кэша приложения</h3><p style="font-size:13px;color:var(--m)">Очистить кэш Service Worker и перезагрузить свежую версию с сервера.</p><button class="btn bd" onclick="resetCache()">♻️ Обновить приложение (сбросить кэш)</button></div>
 <div class="card"><h3 style="margin:0;font-size:16px">Демо-данные</h3><button class="btn bo" onclick="seedDemo()">✨ Добавить 3 тестовых СИ</button></div>
 </section>
 </main>
 
-<div class="mb" id="qr-m" onclick="if(event.target===this)closeQr()"><div class="mc"><h3 id="qm-t" style="margin:0 0 4px;font-size:17px">Этикетка</h3><div id="qm-s" style="font-size:13px;color:#475569"></div><div id="qrc"></div><p style="font-size:12px;color:#64748b;margin-bottom:14px">Сохраните или распечатайте QR-этикетку.</p><button class="btn bp" onclick="closeQr()">Закрыть</button></div></div>
+<div class="mb" id="qr-m" onclick="if(event.target===this)closeQr()"><div class="mc"><h3 id="qm-t" style="margin:0 0 4px;font-size:17px">Этикетка</h3><div id="qm-s" style="font-size:13px;color:#475569"></div><div id="qrc"></div><div class="row"><button class="btn bs" onclick="dlQrPng()">💾 Сохранить PNG</button><button class="btn bp" onclick="closeQr()">Закрыть</button></div></div></div>
 
 <div class="mb" id="aud-m" onclick="if(event.target===this)closeAudSetup()"><div class="mc" style="text-align:left"><h3 style="margin:0 0 8px;font-size:18px;text-align:center">Старт инвентаризации</h3><label style="color:#475569">Выберите участок обхода:</label><select id="aud-zsel" style="background:#f8fafc;color:#0f172a;border-color:#cbd5e1;margin-bottom:16px"><option value="ALL">🌐 ВСЯ БАЗА ПРИБОРОВ</option></select><div class="row"><button class="btn bs" onclick="closeAudSetup()">Отмена</button><button class="btn bw" onclick="confirmAud()">🚀 Начать</button></div></div></div>
+
+<div id="print-overlay">
+  <div class="no-print" style="display:flex;gap:10px;margin-bottom:14px;position:sticky;top:0;background:#fff;padding:8px 0;border-bottom:1px solid #cbd5e1">
+    <button class="btn bp" onclick="window.print()">🖨 Печать / Сохранить PDF</button>
+    <button class="btn bs" onclick="closePrint()">✕ Закрыть</button>
+  </div>
+  <div id="print-grid" class="p-grid"></div>
+</div>
 
 <nav>
 <button id="t-scan" class="act" onclick="tab('scan')"><span class="ic">📷</span><span>Сканер / ИИ</span></button>
@@ -148,7 +170,7 @@ nav button.act{color:var(--p)}nav span.ic{font-size:20px;line-height:1}
 <button id="t-exp" onclick="tab('exp')"><span class="ic">📊</span><span>Excel / Печать</span></button>
 </nav>
 <script>
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=4').then(r=>r.update()).catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=5').then(r=>r.update()).catch(()=>{}));
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 async function resetCache(){
@@ -158,7 +180,7 @@ async function resetCache(){
 }
 
 const SK='metrolog_si_database_v2',AK='metrolog_si_audit_state_v2';
-let devs=[],qr=null,scan=false,actx=null,lastC={t:0,v:''},wl=null;
+let devs=[],qr=null,scan=false,actx=null,lastC={t:0,v:''},wl=null,curQrDataUrl='',curQrName='qr_si';
 let aud={on:false,z:'ALL',unm:[]};
 
 function norm(d){return{id:d.id||'si_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),name:(d.name||'').trim(),serial:(d.serial||'').trim(),inv:(d.inv||'').trim(),registry:(d.registry||'').trim(),lastCal:(d.lastCal||'').trim(),nextCal:(d.nextCal||'').trim(),location:(d.location||'').trim(),notes:(d.notes||'').trim(),opStatus:['active','calibration','mothballed'].includes(d.opStatus)?d.opStatus:'active',lastAuditDate:(d.lastAuditDate||'').trim(),updatedAt:d.updatedAt||new Date().toISOString()}}
@@ -206,6 +228,72 @@ function calcMPI(y){
   document.getElementById('f-ncal').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 
+function makeQrDataUrl(d,size=220){
+  const payload=JSON.stringify({
+    name:(d.name||'').slice(0,45),
+    serial:d.serial||'',
+    inv:d.inv||'',
+    registry:d.registry||'',
+    lastCal:d.lastCal||'',
+    nextCal:d.nextCal||'',
+    location:(d.location||'').slice(0,35)
+  });
+  if(typeof QRious==='undefined'){
+    return 'https://api.qrserver.com/v1/create-qr-code/?size='+size+'x'+size+'&data='+encodeURIComponent(payload);
+  }
+  const q=new QRious({value:payload,size:size,level:'L',padding:8});
+  return q.toDataURL('image/png');
+}
+
+function showQrObj(d){
+  document.getElementById('qm-t').textContent=d.name||'Прибор СИ';
+  document.getElementById('qm-s').textContent=`Зав. №: ${d.serial||'—'} | Поверка до: ${d.nextCal||'—'}`;
+  const c=document.getElementById('qrc');c.innerHTML='';
+  try{
+    curQrDataUrl=makeQrDataUrl(d,210);
+    curQrName='QR_'+(d.serial||d.inv||'SI').replace(/[^a-zA-Z0-9А-Яа-я_-]/g,'_');
+    const img=document.createElement('img');
+    img.src=curQrDataUrl;
+    img.alt='QR-код СИ';
+    img.style.width='210px';
+    img.style.height='210px';
+    c.appendChild(img);
+  }catch(e){
+    c.innerHTML='<div style="color:#ef4444;font-size:13px">Ошибка генерации QR: '+esc(e.message)+'</div>';
+  }
+  document.getElementById('qr-m').classList.add('open');
+}
+
+function openQrById(ev,id){
+  ev.stopPropagation();
+  const d=devs.find(x=>x.id===id);
+  if(d)showQrObj(d);
+}
+
+function openQrFromForm(){
+  const d={
+    name:document.getElementById('f-name').value.trim(),
+    serial:document.getElementById('f-ser').value.trim(),
+    inv:document.getElementById('f-inv').value.trim(),
+    registry:document.getElementById('f-reg').value.trim(),
+    lastCal:document.getElementById('f-lcal').value,
+    nextCal:document.getElementById('f-ncal').value,
+    location:document.getElementById('f-loc').value.trim()
+  };
+  if(!d.name&&!d.serial&&!d.inv){alert('Сначала заполните наименование или номер прибора');return}
+  showQrObj(d);
+}
+
+function dlQrPng(){
+  if(!curQrDataUrl)return;
+  const a=document.createElement('a');
+  a.href=curQrDataUrl;
+  a.download=curQrName+'.png';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+
+function closeQr(){document.getElementById('qr-m').classList.remove('open')}
+
 function renderList(){
   const box=document.getElementById('list-box'),q=document.getElementById('q-in').value.trim().toLowerCase(),fs=document.getElementById('f-st').value,fo=document.getElementById('f-op').value,so=document.getElementById('s-sel').value;
   let fl=devs.filter(d=>{
@@ -227,7 +315,7 @@ function renderList(){
     const st=calSt(d.nextCal);
     const op=d.opStatus==='calibration'?' <span class="pill s-warn">🛠 Поверка</span>':d.opStatus==='mothballed'?' <span class="pill s-none">❄️ Консерв.</span>':'';
     const au=d.lastAuditDate&&d.lastAuditDate.startsWith(td)?' <span class="pill s-ok">✅ Проверен</span>':'';
-    return`<div class="item" onclick="editDev('${esc(d.id)}')"><div class="ih"><div class="it">${esc(d.name||'Без названия')}</div><div>${au}<span class="pill s-${st.c}">${st.l}</span>${op}</div></div><div class="im">Зав. №: <b>${esc(d.serial||'—')}</b> | Инв. №: ${esc(d.inv||'—')}<br>Госреестр: ${esc(d.registry||'—')} | След. поверка: <b>${esc(d.nextCal||'—')}</b><br>Место: ${esc(d.location||'—')}</div></div>`;
+    return`<div class="item" onclick="editDev('${esc(d.id)}')"><div class="ih"><div class="it">${esc(d.name||'Без названия')}</div><div style="display:flex;align-items:center;gap:6px"><button class="qbtn" title="QR-код" onclick="openQrById(event,'${esc(d.id)}')">🏷</button></div></div><div style="margin-bottom:6px">${au}<span class="pill s-${st.c}">${st.l}</span>${op}</div><div class="im">Зав. №: <b>${esc(d.serial||'—')}</b> | Инв. №: ${esc(d.inv||'—')}<br>Госреестр: ${esc(d.registry||'—')} | След. поверка: <b>${esc(d.nextCal||'—')}</b><br>Место: ${esc(d.location||'—')}</div></div>`;
   }).join('');
 }
 
@@ -239,7 +327,7 @@ function openForm(pre={}){
   document.getElementById('f-reg').value=d.registry;document.getElementById('f-lcal').value=d.lastCal;document.getElementById('f-ncal').value=d.nextCal;
   document.getElementById('f-opst').value=d.opStatus;document.getElementById('f-loc').value=d.location;document.getElementById('f-not').value=d.notes;
   document.getElementById('i-aud').textContent='Никогда';
-  ['b-qr','r-del','r-arsh','r-aud'].forEach(i=>document.getElementById(i).style.display='none');
+  ['r-del','r-arsh','r-aud'].forEach(i=>document.getElementById(i).style.display='none');
   tab('form');
 }
 
@@ -251,7 +339,6 @@ function editDev(id){
   document.getElementById('f-reg').value=d.registry;document.getElementById('f-lcal').value=d.lastCal;document.getElementById('f-ncal').value=d.nextCal;
   document.getElementById('f-opst').value=d.opStatus;document.getElementById('f-loc').value=d.location;document.getElementById('f-not').value=d.notes;
   document.getElementById('i-aud').textContent=d.lastAuditDate||'Никогда';
-  document.getElementById('b-qr').style.display='inline-flex';
   ['r-del','r-arsh','r-aud'].forEach(i=>document.getElementById(i).style.display='flex');
   tab('form');
 }
@@ -315,6 +402,7 @@ function addFromUnm(v){stopScan();openForm({serial:v,location:aud.z!=='ALL'?aud.
 
 async function startScan(){
   if(scan)return;initAudio();
+  if(typeof Html5Qrcode==='undefined'){alert('Библиотека сканера не загружена. Нажмите «Обновить приложение» во вкладке Excel/Печать.');return}
   try{
     qr=new Html5Qrcode('reader');
     await qr.start({facingMode:'environment'},{fps:12,qrbox:{width:250,height:180},formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE,Html5QrcodeSupportedFormats.DATA_MATRIX,Html5QrcodeSupportedFormats.CODE_128,Html5QrcodeSupportedFormats.CODE_39,Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8]},onScan);
@@ -399,16 +487,6 @@ async function handleOcr(ev){
   }catch(e){tx.textContent='Ошибка OCR. Нужен интернет для первой загрузки языковой модели.'}finally{ev.target.value=''}
 }
 
-function openQr(){
-  const d=devs.find(x=>x.id===document.getElementById('f-id').value);if(!d)return;
-  document.getElementById('qm-t').textContent=d.name||'Прибор СИ';
-  document.getElementById('qm-s').textContent=`Зав. №: ${d.serial||'—'} | Поверка до: ${d.nextCal||'—'}`;
-  const c=document.getElementById('qrc');c.innerHTML='';
-  new QRCode(c,{text:JSON.stringify({name:d.name.slice(0,45),serial:d.serial,inv:d.inv,registry:d.registry,lastCal:d.lastCal,nextCal:d.nextCal,location:d.location.slice(0,35)}),width:200,height:200,correctLevel:QRCode.CorrectLevel.L});
-  document.getElementById('qr-m').classList.add('open');
-}
-function closeQr(){document.getElementById('qr-m').classList.remove('open')}
-
 function pDate(s){if(!s)return'';const c=s.trim();if(/^\d{4}-\d{2}-\d{2}$/.test(c))return c;const m=c.match(/^(\d{1,2})[./](\d{1,2})[./](\d{2,4})$/);if(m){let y=m[3];if(y.length===2)y='20'+y;return`${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}return''}
 function csvE(v){const q=String.fromCharCode(34);return q+String(v==null?'':v).split(q).join(q+q)+q}
 function dl(txt,fn,tp){const b=new Blob([txt],{type:tp}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u)}
@@ -459,16 +537,16 @@ function resJSON(ev){
 
 function openPrint(){
   if(!devs.length){alert('База пуста');return}
-  const w=window.open('','_blank');if(!w){alert('Разрешите всплывающие окна');return}
-  const html=devs.map(d=>{
-    const dv=document.createElement('div');
-    new QRCode(dv,{text:JSON.stringify({name:d.name.slice(0,45),serial:d.serial,inv:d.inv,registry:d.registry,lastCal:d.lastCal,nextCal:d.nextCal,location:d.location.slice(0,35)}),width:90,height:90,correctLevel:QRCode.CorrectLevel.L});
-    const src=dv.querySelector('img')?dv.querySelector('img').src:'';
-    return`<div class="lb"><img src="${src}"><div class="mt"><b>${esc(d.name.slice(0,32))}</b><div>Зав. №: ${esc(d.serial||'—')}</div><div>Инв. №: ${esc(d.inv||'—')}</div><div>Поверка: <b>${esc(d.nextCal||'—')}</b></div></div></div>`;
+  const grid=document.getElementById('print-grid');
+  grid.innerHTML=devs.map(d=>{
+    const src=makeQrDataUrl(d,140);
+    return`<div class="p-card"><img src="${src}" alt="QR"><div class="p-meta"><b>${esc(d.name.slice(0,32))}</b><div>Зав. №: ${esc(d.serial||'—')}</div><div>Инв. №: ${esc(d.inv||'—')}</div><div>Поверка: <b>${esc(d.nextCal||'—')}</b></div></div></div>`;
   }).join('');
-  const scTag = '<scr' + 'ipt>setTimeout(()=>window.print(),800)</scr' + 'ipt>';
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Печать QR</title><style>@page{size:A4;margin:12mm}body{font-family:sans-serif;margin:0}.sh{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.lb{display:flex;align-items:center;border:1px dashed #333;padding:6px;border-radius:6px;break-inside:avoid}.lb img{width:82px;height:82px;margin-right:8px}.mt{font-size:9px;line-height:1.35;overflow:hidden}</style></head><body><div class="sh">${html}</div>${scTag}</body></html>`);
-  w.document.close();
+  document.getElementById('print-overlay').classList.add('open');
+}
+
+function closePrint(){
+  document.getElementById('print-overlay').classList.remove('open');
 }
 
 function seedDemo(){
