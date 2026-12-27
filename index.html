@@ -86,7 +86,7 @@ nav button.act{color:var(--p)}nav span.ic{font-size:20px;line-height:1}
 <input type="search" id="q-in" placeholder="🔍 Поиск по названию, зав. №, инв. №, Госреестру..." oninput="renderList()">
 <div class="g2" style="margin-top:8px">
 <div><label style="margin:0 0 4px">Сортировка:</label><select id="s-sel" onchange="renderList()" style="padding:8px 10px;font-size:13px"><option value="nextCal">📅 Ближайшая поверка</option><option value="location">📍 Место установки</option><option value="name">🔤 Наименование (А-Я)</option><option value="updatedAt">⚡️ Сначала новые</option></select></div>
-<div><label style="margin:0 0 4px">Эксплуатация:</label><select id="f-op" onchange="renderList()" style="padding:8px 10px;font-size:13px"><option value="all">Все статусы</option><option value="active" selected>🟢 В работе</option><option value="calibration">🛠 В поверке / ремонте</option><option value="mothballed">❄️ На консервации</option></select></div>
+<div><label style="margin:0 0 4px">Эксплуатация:</label><select id="f-op" onchange="renderList()" style="padding:8px 10px;font-size:13px"><option value="all" selected>Все статусы</option><option value="active">🟢 В работе</option><option value="calibration">🛠 В поверке / ремонте</option><option value="mothballed">❄️ На консервации</option></select></div>
 </div>
 <div class="row"><select id="f-st" onchange="renderList()" style="padding:8px 10px;font-size:13px"><option value="all">Все сроки поверки</option><option value="ok">✅ Годен</option><option value="warn">⚠️ Скоро поверка (&lt; 30 дн.)</option><option value="bad">⛔ Просрочен</option></select><button class="btn bp bsm" onclick="openForm()">+ Добавить</button></div>
 </div>
@@ -148,7 +148,7 @@ nav button.act{color:var(--p)}nav span.ic{font-size:20px;line-height:1}
 <button id="t-exp" onclick="tab('exp')"><span class="ic">📊</span><span>Excel / Печать</span></button>
 </nav>
 <script>
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=3').then(r=>r.update()).catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=4').then(r=>r.update()).catch(()=>{}));
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 async function resetCache(){
@@ -473,12 +473,22 @@ function openPrint(){
 
 function seedDemo(){
   const n=new Date(),f=o=>{const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+o);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-  devs.unshift(
-    norm({name:'Манометр цифровой МО-05',serial:'240891',inv:'ИНВ-104',registry:'68912-17',lastCal:f(-180),nextCal:f(185),location:'Стенд №1 / Петров А.В.',notes:'Кл. точн. 0.15'}),
-    norm({name:'Мультиметр Fluke 87V',serial:'49102844',inv:'ИНВ-087',registry:'29182-05',lastCal:f(-350),nextCal:f(15),location:'Лаборатория КИПиА',notes:'Подготовить в ЦСМ'}),
-    norm({name:'Микрометр МК-25',serial:'77412',inv:'ИНВ-019',registry:'15201-11',lastCal:f(-400),nextCal:f(-35),opStatus:'mothballed',location:'Изолятор брака',notes:'На консервации'})
-  );
-  save();tab('list');
+  const samples=[
+    {id:'demo_1',name:'Манометр цифровой МО-05',serial:'240891',inv:'ИНВ-104',registry:'68912-17',lastCal:f(-180),nextCal:f(185),opStatus:'active',location:'Стенд №1 / Петров А.В.',notes:'Кл. точн. 0.15'},
+    {id:'demo_2',name:'Мультиметр Fluke 87V',serial:'49102844',inv:'ИНВ-087',registry:'29182-05',lastCal:f(-350),nextCal:f(15),opStatus:'active',location:'Лаборатория КИПиА',notes:'Подготовить в ЦСМ'},
+    {id:'demo_3',name:'Микрометр МК-25',serial:'77412',inv:'ИНВ-019',registry:'15201-11',lastCal:f(-400),nextCal:f(-35),opStatus:'mothballed',location:'Изолятор брака',notes:'На консервации'}
+  ];
+  let added=0;
+  samples.forEach(s=>{
+    const ix=devs.findIndex(d=>d.serial===s.serial);
+    if(ix>=0)devs[ix]=norm(s);
+    else{devs.unshift(norm(s));added++}
+  });
+  save();
+  document.getElementById('f-op').value='all';
+  document.getElementById('f-st').value='all';
+  tab('list');
+  alert(added ? `Добавлено тестовых приборов: ${added}` : 'Тестовые приборы обновлены в базе.');
 }
 
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
