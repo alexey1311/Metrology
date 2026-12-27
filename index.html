@@ -132,6 +132,7 @@ nav button.act{color:var(--p)}nav span.ic{font-size:20px;line-height:1}
 <div class="card"><h3 style="margin:0;font-size:16px">Загрузка из Excel (CSV)</h3><p style="font-size:13px;color:var(--m)">Поддерживает UTF-8 и Windows-1251. Обновляет приборы по зав. № или инв. №.</p><input type="file" id="csv-in" accept=".csv,text/csv" style="display:none" onchange="impCSV(event)"><button class="btn bs" onclick="document.getElementById('csv-in').click()">📥 Загрузить CSV-файл</button></div>
 <div class="card"><h3 style="margin:0;font-size:16px">Массовая печать QR-этикеток (А4)</h3><p style="font-size:13px;color:var(--m)">Лист со всеми QR-кодами базы для печати или сохранения в PDF.</p><button class="btn bs" onclick="openPrint()">🖨 Открыть лист для печати А4</button></div>
 <div class="card"><h3 style="margin:0;font-size:16px">Полный бэкап базы (JSON)</h3><div class="row"><button class="btn bs" onclick="bakJSON()">💾 Скачать JSON</button><input type="file" id="json-in" accept=".json" style="display:none" onchange="resJSON(event)"><button class="btn bo" onclick="document.getElementById('json-in').click()">🔄 Восстановить</button></div></div>
+<div class="card"><h3 style="margin:0;font-size:16px">Сброс кэша приложения</h3><p style="font-size:13px;color:var(--m)">Очистить кэш Service Worker и перезагрузить свежую версию с сервера.</p><button class="btn bd" onclick="resetCache()">♻️ Обновить приложение (сбросить кэш)</button></div>
 <div class="card"><h3 style="margin:0;font-size:16px">Демо-данные</h3><button class="btn bo" onclick="seedDemo()">✨ Добавить 3 тестовых СИ</button></div>
 </section>
 </main>
@@ -147,8 +148,14 @@ nav button.act{color:var(--p)}nav span.ic{font-size:20px;line-height:1}
 <button id="t-exp" onclick="tab('exp')"><span class="ic">📊</span><span>Excel / Печать</span></button>
 </nav>
 <script>
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=3').then(r=>r.update()).catch(()=>{}));
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+async function resetCache(){
+  if('serviceWorker' in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(let r of regs)await r.unregister()}
+  if('caches' in window){const ks=await caches.keys();for(let k of ks)await caches.delete(k)}
+  location.reload(true);
+}
 
 const SK='metrolog_si_database_v2',AK='metrolog_si_audit_state_v2';
 let devs=[],qr=null,scan=false,actx=null,lastC={t:0,v:''},wl=null;
@@ -459,7 +466,8 @@ function openPrint(){
     const src=dv.querySelector('img')?dv.querySelector('img').src:'';
     return`<div class="lb"><img src="${src}"><div class="mt"><b>${esc(d.name.slice(0,32))}</b><div>Зав. №: ${esc(d.serial||'—')}</div><div>Инв. №: ${esc(d.inv||'—')}</div><div>Поверка: <b>${esc(d.nextCal||'—')}</b></div></div></div>`;
   }).join('');
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Печать QR</title><style>@page{size:A4;margin:12mm}body{font-family:sans-serif;margin:0}.sh{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.lb{display:flex;align-items:center;border:1px dashed #333;padding:6px;border-radius:6px;break-inside:avoid}.lb img{width:82px;height:82px;margin-right:8px}.mt{font-size:9px;line-height:1.35;overflow:hidden}</style></head><body><div class="sh">${html}</div><script>setTimeout(()=>window.print(),800)<\/script></body></html>`);
+  const scTag = '<scr' + 'ipt>setTimeout(()=>window.print(),800)</scr' + 'ipt>';
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Печать QR</title><style>@page{size:A4;margin:12mm}body{font-family:sans-serif;margin:0}.sh{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.lb{display:flex;align-items:center;border:1px dashed #333;padding:6px;border-radius:6px;break-inside:avoid}.lb img{width:82px;height:82px;margin-right:8px}.mt{font-size:9px;line-height:1.35;overflow:hidden}</style></head><body><div class="sh">${html}</div>${scTag}</body></html>`);
   w.document.close();
 }
 
