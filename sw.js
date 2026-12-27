@@ -1,4 +1,4 @@
-const CACHE_NAME = 'metrolog-scanner-ai-v5';
+const CACHE_NAME = 'metrolog-scanner-ai-v6';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

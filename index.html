@@ -170,7 +170,7 @@ nav button.act{color:var(--p)}nav span.ic{font-size:20px;line-height:1}
 <button id="t-exp" onclick="tab('exp')"><span class="ic">📊</span><span>Excel / Печать</span></button>
 </nav>
 <script>
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=5').then(r=>r.update()).catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=6').then(r=>r.update()).catch(()=>{}));
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 async function resetCache(){
@@ -228,6 +228,13 @@ function calcMPI(y){
   document.getElementById('f-ncal').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 
+function utf8BytesStr(str){
+  const bytes=new TextEncoder().encode(str);
+  let out='';
+  for(let i=0;i<bytes.length;i++)out+=String.fromCharCode(bytes[i]);
+  return out;
+}
+
 function makeQrDataUrl(d,size=220){
   const payload=JSON.stringify({
     name:(d.name||'').slice(0,45),
@@ -241,7 +248,7 @@ function makeQrDataUrl(d,size=220){
   if(typeof QRious==='undefined'){
     return 'https://api.qrserver.com/v1/create-qr-code/?size='+size+'x'+size+'&data='+encodeURIComponent(payload);
   }
-  const q=new QRious({value:payload,size:size,level:'L',padding:8});
+  const q=new QRious({value:utf8BytesStr(payload),size:size,level:'L',padding:8});
   return q.toDataURL('image/png');
 }
 
