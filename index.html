@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="СИ Сканер ИИ">
+<title>Метролог-Сканер ИИ</title><link rel="manifest" href="manifest.json">
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--b:#334155;--t:#f8fafc;--m:#94a3b8;--p:#3b82f6;--ok:#10b981;--w:#f59e0b;--bad:#ef4444;--st:env(safe-area-inset-top,16px);--sb:env(safe-area-inset-bottom,16px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif}
+body{margin:0;background:var(--bg);color:var(--t);padding-top:var(--st);padding-bottom:calc(82px + var(--sb))}
+header{position:sticky;top:0;z-index:20;background:rgba(15,23,42,.92);backdrop-filter:blur(12px);padding:14px 16px;border-bottom:1px solid var(--b);display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:18px;font-weight:700}
+.badge{background:var(--card);border:1px solid var(--b);padding:4px 10px;border-radius:999px;font-size:12px;color:var(--m)}
+main{padding:16px;max-width:640px;margin:0 auto}
+.scr{display:none}.scr.act{display:block}
+.card{background:var(--card);border:1px solid var(--b);border-radius:16px;padding:16px;margin-bottom:14px}
+.btn{width:100%;padding:13px 16px;border-radius:12px;border:none;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn:active{opacity:.8}.bp{background:var(--p);color:#fff}.bs{background:#334155;color:#fff}.bok{background:var(--ok);color:#fff}.bw{background:var(--w);color:#0f172a}.bo{background:0 0;color:#93c5fd;border:1px solid var(--p)}.bd{background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.4)}.bsm{padding:8px 12px;font-size:13px;width:auto}
+.row{display:flex;gap:10px;margin-top:10px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#reader{width:100%;border-radius:14px;overflow:hidden;background:#000;min-height:240px}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.s-ok{background:rgba(16,185,129,.2);color:#6ee7b7}.s-warn{background:rgba(245,158,11,.2);color:#fcd34d}.s-bad{background:rgba(239,68,68,.2);color:#fca5a5}.s-none{background:rgba(148,163,184,.2);color:#cbd5e1}
+label{display:block;font-size:12px;color:var(--m);margin:12px 0 5px}
+input,select,textarea{width:100%;background:#0f172a;border:1px solid var(--b);border-radius:10px;padding:11px 12px;color:var(--t);font-size:15px}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--p)}
+.item{background:var(--card);border:1px solid var(--b);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer}
+.ih{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.it{font-weight:700;font-size:16px;margin:0 0 4px}.im{font-size:13px;color:var(--m);line-height:1.45}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(15,23,42,.95);backdrop-filter:blur(14px);border-top:1px solid var(--b);display:flex;padding-bottom:var(--sb)}
+nav button{flex:1;background:0 0;border:0;color:var(--m);padding:10px 4px 8px;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+nav button.act{color:var(--p)}nav span.ic{font-size:20px;line-height:1}
+.obox{background:#0f172a;border:1px dashed var(--p);border-radius:12px;padding:12px;margin-top:12px;font-size:13px}
+.pbar{height:6px;background:#334155;border-radius:4px;overflow:hidden;margin-top:8px}.pfill{height:100%;width:0%;background:var(--p);transition:width .2s}
+.mb{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}.mb.open{display:flex}
+.mc{background:#fff;color:#0f172a;border-radius:18px;padding:20px;width:100%;max-width:340px;text-align:center}
+#qrc{display:flex;justify-content:center;margin:16px 0}
+.mbtn{padding:10px;border-radius:10px;border:1px solid var(--b);background:var(--card);color:var(--m);font-size:13px;font-weight:600;cursor:pointer}
+.mbtn.an{border-color:var(--p);color:#93c5fd;background:rgba(59,130,246,.1)}.mbtn.aa{border-color:var(--w);color:var(--w);background:rgba(245,158,11,.1)}
+.apanel{background:#0f172a;border:1px solid var(--w);border-radius:12px;padding:12px;margin-bottom:14px;display:none}
+.ubox{margin-top:14px;background:rgba(239,68,68,.1);border:1px dashed var(--bad);border-radius:10px;padding:10px}
+.uitem{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:6px 0;border-bottom:1px solid rgba(239,68,68,.2)}.uitem:last-child{border:0}
+.sum{padding:8px;border-radius:8px;cursor:pointer;text-align:center}
+</style>
+</head>
+<body>
+<header><h1>📐 СИ Сканер ИИ</h1><span class="badge" id="tot-b">Приборов: 0</span></header>
+<main>
+<section id="scr-scan" class="scr act">
+<div class="card">
+<div class="g2" style="margin-bottom:12px">
+<button id="bm-norm" class="mbtn an" onclick="setMode('normal')">📷 Обычный скан</button>
+<button id="bm-aud" class="mbtn" onclick="openAudSetup()">📋 Инвентаризация</button>
+</div>
+<div id="aud-ban" class="apanel">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div><div id="aud-zn" style="font-size:13px;font-weight:600">Участок: Все</div><div id="aud-pr" style="font-size:14px;font-weight:700;color:var(--w);margin-bottom:6px">Проверено: 0 из 0</div></div>
+<button class="btn bd bsm" onclick="stopAud()">Завершить</button>
+</div>
+<div class="pbar"><div class="pfill" id="aud-pf" style="background:var(--w)"></div></div>
+</div>
+<div id="reader"></div>
+<div class="row">
+<button class="btn bp" id="b-start" onclick="startScan()">📷 Включить камеру</button>
+<button class="btn bo" id="b-torch" onclick="toggleTorch()" style="display:none">🔦 Фонарик</button>
+<button class="btn bs" id="b-stop" onclick="stopScan()" style="display:none">⏹ Стоп</button>
+</div>
+<div id="aud-unm" style="display:none"><div class="ubox"><div style="color:var(--bad);font-weight:700;font-size:13px;margin-bottom:6px">⚠️ Неучтенные коды:</div><div id="unm-list"></div></div></div>
+</div>
+<div class="card">
+<h3 style="margin:0;font-size:16px">2. ИИ-чтение шильдика (без штрихкода)</h3>
+<p style="font-size:13px;color:var(--m);margin:4px 0 12px">Сфотографируйте шильдик крупно — нейросеть повысит контраст, распознает зав. № и номер Госреестра.</p>
+<input type="file" id="ocr-in" accept="image/*" capture="environment" style="display:none" onchange="handleOcr(event)">
+<button class="btn bok" onclick="document.getElementById('ocr-in').click()">🧠 Считать шильдик камерой (ИИ-OCR)</button>
+<div id="ocr-st" class="obox" style="display:none"><div id="ocr-tx">Подготовка...</div><div class="pbar"><div class="pfill" id="ocr-pf"></div></div><pre id="ocr-raw" style="white-space:pre-wrap;font-size:11px;color:var(--m);margin-top:8px;max-height:110px;overflow:auto"></pre></div>
+</div>
+</section>
+
+<section id="scr-list" class="scr">
+<div class="card" style="padding:12px">
+<input type="search" id="q-in" placeholder="🔍 Поиск по названию, зав. №, инв. №, Госреестру..." oninput="renderList()">
+<div class="g2" style="margin-top:8px">
+<div><label style="margin:0 0 4px">Сортировка:</label><select id="s-sel" onchange="renderList()" style="padding:8px 10px;font-size:13px"><option value="nextCal">📅 Ближайшая поверка</option><option value="location">📍 Место установки</option><option value="name">🔤 Наименование (А-Я)</option><option value="updatedAt">⚡️ Сначала новые</option></select></div>
+<div><label style="margin:0 0 4px">Эксплуатация:</label><select id="f-op" onchange="renderList()" style="padding:8px 10px;font-size:13px"><option value="all">Все статусы</option><option value="active" selected>🟢 В работе</option><option value="calibration">🛠 В поверке / ремонте</option><option value="mothballed">❄️ На консервации</option></select></div>
+</div>
+<div class="row"><select id="f-st" onchange="renderList()" style="padding:8px 10px;font-size:13px"><option value="all">Все сроки поверки</option><option value="ok">✅ Годен</option><option value="warn">⚠️ Скоро поверка (&lt; 30 дн.)</option><option value="bad">⛔ Просрочен</option></select><button class="btn bp bsm" onclick="openForm()">+ Добавить</button></div>
+</div>
+<div class="card g3" style="padding:10px">
+<div class="sum" style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2)" onclick="document.getElementById('f-st').value='ok';renderList()"><div style="font-size:11px;color:var(--m)">Годен</div><div id="c-ok" style="font-size:16px;font-weight:700;color:var(--ok)">0</div></div>
+<div class="sum" style="background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2)" onclick="document.getElementById('f-st').value='warn';renderList()"><div style="font-size:11px;color:var(--m)">Скоро</div><div id="c-warn" style="font-size:16px;font-weight:700;color:var(--w)">0</div></div>
+<div class="sum" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2)" onclick="document.getElementById('f-st').value='bad';renderList()"><div style="font-size:11px;color:var(--m)">Просрочен</div><div id="c-bad" style="font-size:16px;font-weight:700;color:var(--bad)">0</div></div>
+</div>
+<div id="list-box"></div>
+</section>
+
+<section id="scr-form" class="scr">
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 id="f-tit" style="margin:0;font-size:17px">Карточка СИ</h3><button class="btn bs bsm" id="b-qr" onclick="openQr()" style="display:none">🏷 QR-код</button></div>
+<input type="hidden" id="f-id">
+<label>Наименование и тип СИ *</label><input type="text" id="f-name" placeholder="Манометр показывающий МП3-У">
+<div class="g2">
+<div><label>Заводской номер *</label><input type="text" id="f-ser" placeholder="240891"></div>
+<div><label>Инвентарный номер</label><input type="text" id="f-inv" placeholder="ИНВ-104"></div>
+</div>
+<label>Номер в Госреестре СИ (ФИФ ОЕИ)</label><input type="text" id="f-reg" placeholder="68912-17">
+<div class="g2">
+<div><label>Дата последней поверки</label><input type="date" id="f-lcal"></div>
+<div><label>Дата следующей поверки</label><input type="date" id="f-ncal"></div>
+</div>
+<label>Рассчитать следующую поверку (+МПИ):</label>
+<div class="g4"><button type="button" class="btn bs bsm" onclick="calcMPI(1)">+1 год</button><button type="button" class="btn bs bsm" onclick="calcMPI(2)">+2 года</button><button type="button" class="btn bs bsm" onclick="calcMPI(3)">+3 года</button><button type="button" class="btn bs bsm" onclick="calcMPI(4)">+4 года</button></div>
+<label>Статус эксплуатации</label>
+<select id="f-opst"><option value="active">🟢 В работе</option><option value="calibration">🛠 В поверке / ремонте</option><option value="mothballed">❄️ На консервации</option></select>
+<label>Место установки / Ответственный</label><input type="text" id="f-loc" placeholder="Стенд №1 / Петров А.В.">
+<label>Примечание / Штрихкод</label><textarea id="f-not" rows="2"></textarea>
+<div style="margin-top:12px;background:rgba(148,163,184,.1);padding:10px;border-radius:10px;font-size:12px;color:var(--m)">📅 Последняя инвентаризация: <span id="i-aud" style="color:var(--t)">Никогда</span></div>
+<div class="row" style="margin-top:16px"><button class="btn bp" onclick="saveDev()">💾 Сохранить в базу</button></div>
+<div class="row" id="r-aud" style="display:none"><button class="btn bo" onclick="markAud()">✅ Отметить «Проверен сегодня»</button></div>
+<div class="row" id="r-arsh" style="display:none"><a class="btn bo" href="https://fgis.gost.ru/fundmetrology/cm/results" target="_blank" rel="noopener">🌐 Проверить во ФГИС «Аршин»</a></div>
+<div class="row" id="r-del" style="display:none"><button class="btn bd" onclick="delDev()">🗑 Удалить прибор</button></div>
+</div>
+</section>
+
+<section id="scr-exp" class="scr">
+<div class="card"><h3 style="margin:0;font-size:16px">Выгрузка в Excel (CSV)</h3><p style="font-size:13px;color:var(--m)">Кодировка UTF-8 с разделителем «;» — открывается в Excel на ПК и в «Файлах» на iPhone.</p><button class="btn bp" onclick="expCSV()">📤 Скачать базу в Excel (.csv)</button></div>
+<div class="card"><h3 style="margin:0;font-size:16px">Акт инвентаризации</h3><p style="font-size:13px;color:var(--m)">Отчет по результатам обхода выбранного участка или всей базы.</p><button class="btn bw" onclick="expAudit()">📋 Скачать Акт инвентаризации (.csv)</button></div>
+<div class="card"><h3 style="margin:0;font-size:16px">Загрузка из Excel (CSV)</h3><p style="font-size:13px;color:var(--m)">Поддерживает UTF-8 и Windows-1251. Обновляет приборы по зав. № или инв. №.</p><input type="file" id="csv-in" accept=".csv,text/csv" style="display:none" onchange="impCSV(event)"><button class="btn bs" onclick="document.getElementById('csv-in').click()">📥 Загрузить CSV-файл</button></div>
+<div class="card"><h3 style="margin:0;font-size:16px">Массовая печать QR-этикеток (А4)</h3><p style="font-size:13px;color:var(--m)">Лист со всеми QR-кодами базы для печати или сохранения в PDF.</p><button class="btn bs" onclick="openPrint()">🖨 Открыть лист для печати А4</button></div>
+<div class="card"><h3 style="margin:0;font-size:16px">Полный бэкап базы (JSON)</h3><div class="row"><button class="btn bs" onclick="bakJSON()">💾 Скачать JSON</button><input type="file" id="json-in" accept=".json" style="display:none" onchange="resJSON(event)"><button class="btn bo" onclick="document.getElementById('json-in').click()">🔄 Восстановить</button></div></div>
+<div class="card"><h3 style="margin:0;font-size:16px">Демо-данные</h3><button class="btn bo" onclick="seedDemo()">✨ Добавить 3 тестовых СИ</button></div>
+</section>
+</main>
+
+<div class="mb" id="qr-m" onclick="if(event.target===this)closeQr()"><div class="mc"><h3 id="qm-t" style="margin:0 0 4px;font-size:17px">Этикетка</h3><div id="qm-s" style="font-size:13px;color:#475569"></div><div id="qrc"></div><p style="font-size:12px;color:#64748b;margin-bottom:14px">Сохраните или распечатайте QR-этикетку.</p><button class="btn bp" onclick="closeQr()">Закрыть</button></div></div>
+
+<div class="mb" id="aud-m" onclick="if(event.target===this)closeAudSetup()"><div class="mc" style="text-align:left"><h3 style="margin:0 0 8px;font-size:18px;text-align:center">Старт инвентаризации</h3><label style="color:#475569">Выберите участок обхода:</label><select id="aud-zsel" style="background:#f8fafc;color:#0f172a;border-color:#cbd5e1;margin-bottom:16px"><option value="ALL">🌐 ВСЯ БАЗА ПРИБОРОВ</option></select><div class="row"><button class="btn bs" onclick="closeAudSetup()">Отмена</button><button class="btn bw" onclick="confirmAud()">🚀 Начать</button></div></div></div>
+
+<nav>
+<button id="t-scan" class="act" onclick="tab('scan')"><span class="ic">📷</span><span>Сканер / ИИ</span></button>
+<button id="t-list" onclick="tab('list')"><span class="ic">📋</span><span>База СИ</span></button>
+<button id="t-form" onclick="openForm()"><span class="ic">➕</span><span>Новый СИ</span></button>
+<button id="t-exp" onclick="tab('exp')"><span class="ic">📊</span><span>Excel / Печать</span></button>
+</nav>
+
+<script>
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+const SK='metrolog_si_database_v2',AK='metrolog_si_audit_state_v2';
+let devs=[],qr=null,scan=false,actx=null,lastC={t:0,v:''},wl=null;
+let aud={on:false,z:'ALL',unm:[]};
+
+function norm(d){return{id:d.id||'si_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),name:(d.name||'').trim(),serial:(d.serial||'').trim(),inv:(d.inv||'').trim(),registry:(d.registry||'').trim(),lastCal:(d.lastCal||'').trim(),nextCal:(d.nextCal||'').trim(),location:(d.location||'').trim(),notes:(d.notes||'').trim(),opStatus:['active','calibration','mothballed'].includes(d.opStatus)?d.opStatus:'active',lastAuditDate:(d.lastAuditDate||'').trim(),updatedAt:d.updatedAt||new Date().toISOString()}}
+
+try{const r=JSON.parse(localStorage.getItem(SK)||'[]');devs=Array.isArray(r)?r.map(norm):[]}catch(e){devs=[]}
+try{const a=JSON.parse(localStorage.getItem(AK)||'null');if(a)aud=a}catch(e){}
+
+function save(){try{localStorage.setItem(SK,JSON.stringify(devs))}catch(e){if(e.name==='QuotaExceededError')alert('Память устройства заполнена!')}updCnt()}
+function saveAud(){try{localStorage.setItem(AK,JSON.stringify(aud))}catch(e){}}
+
+function updCnt(){
+  document.getElementById('tot-b').textContent='Приборов: '+devs.length;
+  let ok=0,w=0,b=0;
+  devs.forEach(d=>{if(d.opStatus!=='active')return;const c=calSt(d.nextCal).c;if(c==='ok')ok++;else if(c==='warn')w++;else if(c==='bad')b++});
+  document.getElementById('c-ok').textContent=ok;document.getElementById('c-warn').textContent=w;document.getElementById('c-bad').textContent=b;
+}
+
+function initAudio(){if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(C)actx=new C()}if(actx&&actx.state==='suspended')actx.resume()}
+function beep(f,dur){if(!actx)return;try{const o=actx.createOscillator(),g=actx.createGain();o.frequency.setValueAtTime(f,actx.currentTime);g.gain.setValueAtTime(.15,actx.currentTime);g.gain.exponentialRampToValueAtTime(.01,actx.currentTime+dur);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+dur)}catch(e){}}
+
+async function reqWL(){if('wakeLock' in navigator&&!wl)try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}catch(e){}}
+async function relWL(){if(wl){try{await wl.release()}catch(e){}wl=null}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&scan)reqWL()});
+
+function tab(n){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('act'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('act'));
+  const el=document.getElementById('scr-'+n);if(el)el.classList.add('act');
+  const tb=document.getElementById('t-'+n);if(tb)tb.classList.add('act');
+  if(n!=='scan'&&scan)stopScan();
+  if(n==='list')renderList();
+}
+
+function calSt(s){
+  if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s))return{c:'none',l:'Без даты'};
+  const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),p=s.split('-').map(Number),nx=new Date(p[0],p[1]-1,p[2]),d=Math.round((nx-t)/864e5);
+  if(d<0)return{c:'bad',l:`Просрочен (${Math.abs(d)} дн.)`};
+  if(d<=30)return{c:'warn',l:`Через ${d} дн.`};
+  return{c:'ok',l:`Годен (${d} дн.)`};
+}
+
+function calcMPI(y){
+  const v=document.getElementById('f-lcal').value;if(!v){alert('Укажите дату последней поверки');return}
+  const p=v.split('-').map(Number),d=new Date(p[0]+y,p[1]-1,p[2]);
+  document.getElementById('f-ncal').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function renderList(){
+  const box=document.getElementById('list-box'),q=document.getElementById('q-in').value.trim().toLowerCase(),fs=document.getElementById('f-st').value,fo=document.getElementById('f-op').value,so=document.getElementById('s-sel').value;
+  let fl=devs.filter(d=>{
+    if(fo!=='all'&&d.opStatus!==fo)return false;
+    if(fs!=='all'&&calSt(d.nextCal).c!==fs)return false;
+    if(!q)return true;
+    return `${d.name} ${d.serial} ${d.inv} ${d.registry} ${d.location} ${d.notes}`.toLowerCase().includes(q);
+  });
+  fl.sort((a,b)=>{
+    if(so==='name')return a.name.localeCompare(b.name,'ru');
+    if(so==='location')return a.location.localeCompare(b.location,'ru');
+    if(so==='updatedAt')return new Date(b.updatedAt)-new Date(a.updatedAt);
+    if(!a.nextCal&&!b.nextCal)return 0;if(!a.nextCal)return 1;if(!b.nextCal)return -1;
+    return a.nextCal.localeCompare(b.nextCal);
+  });
+  if(!fl.length){box.innerHTML='<div class="card" style="text-align:center;color:var(--m);font-size:14px">Приборы не найдены</div>';return}
+  const td=new Date().toISOString().slice(0,10);
+  box.innerHTML=fl.map(d=>{
+    const st=calSt(d.nextCal);
+    const op=d.opStatus==='calibration'?' <span class="pill s-warn">🛠 Поверка</span>':d.opStatus==='mothballed'?' <span class="pill s-none">❄️ Консерв.</span>':'';
+    const au=d.lastAuditDate&&d.lastAuditDate.startsWith(td)?' <span class="pill s-ok">✅ Проверен</span>':'';
+    return`<div class="item" onclick="editDev('${esc(d.id)}')"><div class="ih"><div class="it">${esc(d.name||'Без названия')}</div><div>${au}<span class="pill s-${st.c}">${st.l}</span>${op}</div></div><div class="im">Зав. №: <b>${esc(d.serial||'—')}</b> | Инв. №: ${esc(d.inv||'—')}<br>Госреестр: ${esc(d.registry||'—')} | След. поверка: <b>${esc(d.nextCal||'—')}</b><br>Место: ${esc(d.location||'—')}</div></div>`;
+  }).join('');
+}
+
+function openForm(pre={}){
+  const d=norm(pre);
+  document.getElementById('f-tit').textContent='Новый прибор (СИ)';
+  document.getElementById('f-id').value='';
+  document.getElementById('f-name').value=d.name;document.getElementById('f-ser').value=d.serial;document.getElementById('f-inv').value=d.inv;
+  document.getElementById('f-reg').value=d.registry;document.getElementById('f-lcal').value=d.lastCal;document.getElementById('f-ncal').value=d.nextCal;
+  document.getElementById('f-opst').value=d.opStatus;document.getElementById('f-loc').value=d.location;document.getElementById('f-not').value=d.notes;
+  document.getElementById('i-aud').textContent='Никогда';
+  ['b-qr','r-del','r-arsh','r-aud'].forEach(i=>document.getElementById(i).style.display='none');
+  tab('form');
+}
+
+function editDev(id){
+  const d=devs.find(x=>x.id===id);if(!d)return;
+  document.getElementById('f-tit').textContent='Карточка СИ';
+  document.getElementById('f-id').value=d.id;
+  document.getElementById('f-name').value=d.name;document.getElementById('f-ser').value=d.serial;document.getElementById('f-inv').value=d.inv;
+  document.getElementById('f-reg').value=d.registry;document.getElementById('f-lcal').value=d.lastCal;document.getElementById('f-ncal').value=d.nextCal;
+  document.getElementById('f-opst').value=d.opStatus;document.getElementById('f-loc').value=d.location;document.getElementById('f-not').value=d.notes;
+  document.getElementById('i-aud').textContent=d.lastAuditDate||'Никогда';
+  document.getElementById('b-qr').style.display='inline-flex';
+  ['r-del','r-arsh','r-aud'].forEach(i=>document.getElementById(i).style.display='flex');
+  tab('form');
+}
+
+function saveDev(){
+  const id=document.getElementById('f-id').value,name=document.getElementById('f-name').value.trim(),serial=document.getElementById('f-ser').value.trim(),inv=document.getElementById('f-inv').value.trim();
+  if(!name&&!serial&&!inv){alert('Укажите наименование, зав. № или инв. №');return}
+  const ex=id?devs.find(x=>x.id===id):null;
+  const rec=norm({id:id||'si_'+Date.now(),name,serial,inv,registry:document.getElementById('f-reg').value,lastCal:document.getElementById('f-lcal').value,nextCal:document.getElementById('f-ncal').value,opStatus:document.getElementById('f-opst').value,location:document.getElementById('f-loc').value,notes:document.getElementById('f-not').value,lastAuditDate:ex?ex.lastAuditDate:(aud.on?new Date().toISOString().replace('T',' ').slice(0,19):'')});
+  if(ex){const i=devs.findIndex(x=>x.id===id);devs[i]=rec}else{devs.unshift(rec)}
+  if(aud.on){
+    const codes=[rec.serial,rec.inv,rec.name].filter(Boolean).map(s=>s.toLowerCase());
+    aud.unm=aud.unm.filter(u=>!codes.includes(u.v.toLowerCase()));
+    saveAud();renderUnm();updAud();
+  }
+  save();tab('list');
+}
+
+function delDev(){const id=document.getElementById('f-id').value;if(!id||!confirm('Удалить прибор?'))return;devs=devs.filter(x=>x.id!==id);save();tab('list')}
+
+function markAud(){
+  const id=document.getElementById('f-id').value,d=devs.find(x=>x.id===id);if(!d)return;
+  d.lastAuditDate=new Date().toISOString().replace('T',' ').slice(0,19);d.updatedAt=new Date().toISOString();
+  document.getElementById('i-aud').textContent=d.lastAuditDate;save();updAud();alert('Отметка «Проверен сегодня» поставлена');
+}
+
+function setMode(m){
+  aud.on=(m==='audit');saveAud();
+  document.getElementById('bm-norm').classList.toggle('an',!aud.on);
+  document.getElementById('bm-aud').classList.toggle('aa',aud.on);
+  document.getElementById('aud-ban').style.display=aud.on?'block':'none';
+  document.getElementById('aud-unm').style.display=aud.on?'block':'none';
+  if(aud.on){updAud();renderUnm()}
+}
+
+function openAudSetup(){
+  const s=new Set();devs.forEach(d=>{if(d.location)s.add(d.location.trim())});
+  const sel=document.getElementById('aud-zsel');sel.innerHTML='<option value="ALL">🌐 ВСЯ БАЗА ПРИБОРОВ</option>';
+  Array.from(s).sort().forEach(z=>{const o=document.createElement('option');o.value=z;o.textContent='📍 '+z;sel.appendChild(o)});
+  document.getElementById('aud-m').classList.add('open');
+}
+function closeAudSetup(){document.getElementById('aud-m').classList.remove('open')}
+function confirmAud(){aud={on:true,z:document.getElementById('aud-zsel').value,unm:[]};saveAud();closeAudSetup();setMode('audit');startScan()}
+function stopAud(){aud={on:false,z:'ALL',unm:[]};saveAud();setMode('normal')}
+
+function updAud(){
+  if(!aud.on)return;
+  let tot=0,chk=0;const td=new Date().toISOString().slice(0,10);
+  devs.forEach(d=>{if(aud.z==='ALL'||d.location.trim().toLowerCase()===aud.z.toLowerCase()){tot++;if(d.lastAuditDate&&d.lastAuditDate.startsWith(td))chk++}});
+  document.getElementById('aud-zn').textContent='🎯 Участок: '+aud.z;
+  document.getElementById('aud-pr').textContent=`Проверено: ${chk} из ${tot}`;
+  document.getElementById('aud-pf').style.width=(tot?Math.min(100,Math.round(chk/tot*100)):0)+'%';
+}
+
+function renderUnm(){
+  const c=document.getElementById('unm-list');
+  if(!aud.unm.length){c.innerHTML='<div style="font-size:13px;color:var(--m);text-align:center">Неучтенных кодов нет</div>';return}
+  c.innerHTML=aud.unm.map(u=>`<div class="uitem"><span><b>${esc(u.v)}</b> (${u.t.slice(11,16)})</span><button class="btn bp bsm" onclick="addFromUnm('${esc(u.v)}')">+ В базу</button></div>`).join('');
+}
+function addFromUnm(v){stopScan();openForm({serial:v,location:aud.z!=='ALL'?aud.z:'',notes:'Добавлено при инвентаризации'})}
+
+async function startScan(){
+  if(scan)return;initAudio();
+  try{
+    qr=new Html5Qrcode('reader');
+    await qr.start({facingMode:'environment'},{fps:12,qrbox:{width:250,height:180},formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE,Html5QrcodeSupportedFormats.DATA_MATRIX,Html5QrcodeSupportedFormats.CODE_128,Html5QrcodeSupportedFormats.CODE_39,Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8]},onScan);
+    scan=true;reqWL();
+    document.getElementById('b-start').style.display='none';document.getElementById('b-stop').style.display='inline-flex';document.getElementById('b-torch').style.display='inline-flex';
+  }catch(e){alert('Не удалось включить камеру. Откройте сайт по HTTPS и разрешите доступ к камере.')}
+}
+
+async function toggleTorch(){
+  try{
+    const v=document.querySelector('#reader video');
+    if(v&&v.srcObject){const tr=v.srcObject.getVideoTracks()[0],caps=tr.getCapabilities?tr.getCapabilities():{};if(caps.torch){await tr.applyConstraints({advanced:[{torch:!tr.getSettings().torch}]})}else alert('Фонарик недоступен на этой камере')}
+  }catch(e){alert('Не удалось переключить фонарик')}
+}
+
+async function stopScan(){
+  relWL();if(qr&&scan){try{await qr.stop();qr.clear()}catch(e){}}
+  scan=false;document.getElementById('b-start').style.display='inline-flex';document.getElementById('b-stop').style.display='none';document.getElementById('b-torch').style.display='none';
+}
+
+async function onScan(txt){
+  const now=Date.now(),c=txt.trim();
+  if(c===lastC.v&&(now-lastC.t)<4000)return;
+  lastC={v:c,t:now};if(navigator.vibrate)navigator.vibrate(100);
+  if(aud.on){procAud(c);return}
+  await stopScan();
+  try{
+    const p=JSON.parse(c);
+    if(p&&(p.serial||p.name)){
+      const ex=devs.find(d=>(p.serial&&d.serial===p.serial)||(p.inv&&d.inv===p.inv));
+      if(ex){editDev(ex.id);return}openForm(p);return;
+    }
+  }catch(e){}
+  const f=devs.find(d=>(d.serial&&d.serial.toLowerCase()===c.toLowerCase())||(d.inv&&d.inv.toLowerCase()===c.toLowerCase())||(d.notes&&d.notes.toLowerCase().includes(c.toLowerCase())));
+  if(f)editDev(f.id);else openForm({serial:c,notes:'Считан код: '+c});
+}
+
+function procAud(c){
+  const ts=new Date().toISOString().replace('T',' ').slice(0,19);
+  let ser=c,inv='';
+  try{const p=JSON.parse(c);if(p){ser=p.serial||c;inv=p.inv||''}}catch(e){}
+  const f=devs.find(d=>(ser&&d.serial.toLowerCase()===ser.toLowerCase())||(inv&&d.inv.toLowerCase()===inv.toLowerCase()));
+  if(f){
+    f.lastAuditDate=ts;f.updatedAt=new Date().toISOString();save();updAud();
+    if(aud.z!=='ALL'&&f.location.trim().toLowerCase()!==aud.z.toLowerCase()){beep(320,.4);alert(`⚠️ Прибор «${f.name}» числится на другом участке: ${f.location||'Без участка'}`)}
+    else beep(1000,.2);
+  }else{
+    beep(350,.45);
+    if(!aud.unm.some(u=>u.v.toLowerCase()===ser.toLowerCase())){aud.unm.push({v:ser,t:ts});saveAud();renderUnm()}
+  }
+}
+
+function prepImg(file){
+  return new Promise(res=>{
+    const img=new Image(),u=URL.createObjectURL(file);
+    img.onload=()=>{
+      URL.revokeObjectURL(u);let w=img.width,h=img.height;if(w>1600||h>1600){const s=1600/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s)}
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');cx.drawImage(img,0,0,w,h);
+      const id=cx.getImageData(0,0,w,h),dt=id.data;
+      for(let i=0;i<dt.length;i+=4){let g=(.299*dt[i]+.587*dt[i+1]+.114*dt[i+2]-128)*1.35+128;g=Math.max(0,Math.min(255,g));dt[i]=dt[i+1]=dt[i+2]=g}
+      cx.putImageData(id,0,0);res(cv.toDataURL('image/jpeg',.92));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(u);res(file)};img.src=u;
+  });
+}
+
+async function handleOcr(ev){
+  const f=ev.target.files[0];if(!f)return;
+  const st=document.getElementById('ocr-st'),tx=document.getElementById('ocr-tx'),pf=document.getElementById('ocr-pf'),rw=document.getElementById('ocr-raw');
+  st.style.display='block';rw.textContent='';pf.style.width='5%';tx.textContent='Повышение контраста шильдика...';
+  try{
+    const img=await prepImg(f);tx.textContent='Запуск нейросети OCR...';
+    const w=await Tesseract.createWorker(['rus','eng'],1,{logger:m=>{if(m.status==='recognizing text'){const p=Math.round(m.progress*100);pf.style.width=p+'%';tx.textContent=`Распознавание: ${p}%`}}});
+    const{data:{text}}=await w.recognize(img);await w.terminate();
+    pf.style.width='100%';tx.textContent='Готово!';rw.textContent=text;
+    const ls=text.split('
+').map(l=>l.trim()).filter(Boolean),fl=ls.join(' ');
+    const rm=fl.match(/(\d{4,6}-\d{2,4})/),reg=rm?rm[1]:'';
+    let ser='';const sm=fl.match(/(?:зав\.?\s*№?|s\/n|serial|no\.?|№)\s*[:-]?\s*([A-ZА-Я0-9\-\/]{3,18})/i);
+    if(sm&&sm[1])ser=sm[1];else{const tk=fl.match(/[A-Z0-9]{5,14}/gi)||[];ser=tk.find(t=>t!==reg&&/\d/.test(t))||''}
+    const nm=(ls.find(l=>l.length>=4&&!/^(гост|made|сделано|россия)/i.test(l))||'').slice(0,60);
+    setTimeout(()=>openForm({name:nm,serial:ser,registry:reg,notes:'ИИ-OCR:
+'+ls.slice(0,5).join(' | ')}),600);
+  }catch(e){tx.textContent='Ошибка OCR. Нужен интернет для первой загрузки языковой модели.'}finally{ev.target.value=''}
+}
+
+function openQr(){
+  const d=devs.find(x=>x.id===document.getElementById('f-id').value);if(!d)return;
+  document.getElementById('qm-t').textContent=d.name||'Прибор СИ';
+  document.getElementById('qm-s').textContent=`Зав. №: ${d.serial||'—'} | Поверка до: ${d.nextCal||'—'}`;
+  const c=document.getElementById('qrc');c.innerHTML='';
+  new QRCode(c,{text:JSON.stringify({name:d.name.slice(0,45),serial:d.serial,inv:d.inv,registry:d.registry,lastCal:d.lastCal,nextCal:d.nextCal,location:d.location.slice(0,35)}),width:200,height:200,correctLevel:QRCode.CorrectLevel.L});
+  document.getElementById('qr-m').classList.add('open');
+}
+function closeQr(){document.getElementById('qr-m').classList.remove('open')}
+
+function pDate(s){if(!s)return'';const c=s.trim();if(/^\d{4}-\d{2}-\d{2}$/.test(c))return c;const m=c.match(/^(\d{1,2})[./](\d{1,2})[./](\d{2,4})$/);if(m){let y=m[3];if(y.length===2)y='20'+y;return`${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}return''}
+function csvE(v){return`"${String(v==null?'':v).replace(/"/g,'""')}"`}
+function dl(txt,fn,tp){const b=new Blob([txt],{type:tp}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u)}
+
+function expCSV(){
+  if(!devs.length){alert('База пуста');return}
+  const h=['Наименование СИ','Заводской номер','Инвентарный номер','Госреестр СИ','Дата поверки','Следующая поверка','Статус эксплуатации','Место / Ответственный','Примечание','Дата инвентаризации'];
+  const r=devs.map(d=>[d.name,d.serial,d.inv,d.registry,d.lastCal,d.nextCal,d.opStatus,d.location,d.notes,d.lastAuditDate].map(csvE).join(';'));
+  dl('﻿'+[h.join(';'),...r].join('
+'),`baza_SI_${new Date().toISOString().slice(0,10)}.csv`,'text/csv;charset=utf-8;');
+}
+
+function expAudit(){
+  const z=aud.on?aud.z:'ALL',fl=z!=='ALL'?devs.filter(d=>d.location.trim().toLowerCase()===z.toLowerCase()):devs;
+  if(!fl.length){alert('Нет приборов для отчета');return}
+  const td=new Date().toISOString().slice(0,10),h=['Статус','Наименование СИ','Заводской номер','Инвентарный номер','Место установки','Дата инвентаризации'];
+  const r=fl.map(d=>[d.lastAuditDate&&d.lastAuditDate.startsWith(td)?'Найден':'Не найден',d.name,d.serial,d.inv,d.location,d.lastAuditDate].map(csvE).join(';'));
+  dl('﻿'+[h.join(';'),...r].join('
+'),`Akt_SI_${td}.csv`,'text/csv;charset=utf-8;');
+}
+
+function impCSV(ev){
+  const f=ev.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=async e=>{
+    let t=new TextDecoder('utf-8').decode(e.target.result);
+    if(t.includes('�'))t=new TextDecoder('windows-1251').decode(e.target.result);else t=t.replace(/^﻿/,'');
+    const ls=t.split(/?
+/).filter(l=>l.trim());if(ls.length<2){alert('Файл пуст');return}
+    let add=0,upd=0;
+    for(let i=1;i<ls.length;i++){
+      const c=[];let cur='',iq=false;
+      for(let j=0;j<ls[i].length;j++){const ch=ls[i][j];if(ch==='"'){if(iq&&ls[i][j+1]==='"'){cur+='"';j++}else iq=!iq}else if(ch===';'&&!iq){c.push(cur);cur=''}else cur+=ch}c.push(cur);
+      const nm=(c[0]||'').trim(),sr=(c[1]||'').trim(),iv=(c[2]||'').trim();if(!nm&&!sr&&!iv)continue;
+      const obj={name:nm,serial:sr,inv:iv,registry:c[3],lastCal:pDate(c[4]),nextCal:pDate(c[5]),opStatus:c[6],location:c[7],notes:c[8],lastAuditDate:c[9]};
+      const ix=devs.findIndex(d=>(sr&&d.serial===sr)||(iv&&d.inv===iv));
+      if(ix>=0){devs[ix]=norm({...devs[ix],...obj});upd++}else{devs.push(norm(obj));add++}
+    }
+    save();alert(`Импорт завершен. Добавлено: ${add}, обновлено: ${upd}`);tab('list');
+  };
+  rd.readAsArrayBuffer(f);ev.target.value='';
+}
+
+function bakJSON(){dl(JSON.stringify(devs,null,2),`backup_SI_${new Date().toISOString().slice(0,10)}.json`,'application/json')}
+function resJSON(ev){
+  const f=ev.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=e=>{try{const a=JSON.parse(e.target.result);if(!Array.isArray(a))throw 0;devs=a.map(norm);save();alert('Восстановлено приборов: '+devs.length);tab('list')}catch(x){alert('Ошибка файла JSON')}};
+  rd.readAsText(f);ev.target.value='';
+}
+
+function openPrint(){
+  if(!devs.length){alert('База пуста');return}
+  const w=window.open('','_blank');if(!w){alert('Разрешите всплывающие окна');return}
+  const html=devs.map(d=>{
+    const dv=document.createElement('div');
+    new QRCode(dv,{text:JSON.stringify({name:d.name.slice(0,45),serial:d.serial,inv:d.inv,registry:d.registry,lastCal:d.lastCal,nextCal:d.nextCal,location:d.location.slice(0,35)}),width:90,height:90,correctLevel:QRCode.CorrectLevel.L});
+    const src=dv.querySelector('img')?dv.querySelector('img').src:'';
+    return`<div class="lb"><img src="${src}"><div class="mt"><b>${esc(d.name.slice(0,32))}</b><div>Зав. №: ${esc(d.serial||'—')}</div><div>Инв. №: ${esc(d.inv||'—')}</div><div>Поверка: <b>${esc(d.nextCal||'—')}</b></div></div></div>`;
+  }).join('');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Печать QR</title><style>@page{size:A4;margin:12mm}body{font-family:sans-serif;margin:0}.sh{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.lb{display:flex;align-items:center;border:1px dashed #333;padding:6px;border-radius:6px;break-inside:avoid}.lb img{width:82px;height:82px;margin-right:8px}.mt{font-size:9px;line-height:1.35;overflow:hidden}</style></head><body><div class="sh">${html}</div><script>setTimeout(()=>window.print(),800)<\/script></body></html>`);
+  w.document.close();
+}
+
+function seedDemo(){
+  const n=new Date(),f=o=>{const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+o);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+  devs.unshift(
+    norm({name:'Манометр цифровой МО-05',serial:'240891',inv:'ИНВ-104',registry:'68912-17',lastCal:f(-180),nextCal:f(185),location:'Стенд №1 / Петров А.В.',notes:'Кл. точн. 0.15'}),
+    norm({name:'Мультиметр Fluke 87V',serial:'49102844',inv:'ИНВ-087',registry:'29182-05',lastCal:f(-350),nextCal:f(15),location:'Лаборатория КИПиА',notes:'Подготовить в ЦСМ'}),
+    norm({name:'Микрометр МК-25',serial:'77412',inv:'ИНВ-019',registry:'15201-11',lastCal:f(-400),nextCal:f(-35),opStatus:'mothballed',location:'Изолятор брака',notes:'На консервации'})
+  );
+  save();tab('list');
+}
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+if(aud.on)setMode('audit');
+updCnt();
+</script>
+</body>
+</html>
